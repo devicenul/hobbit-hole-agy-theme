@@ -1,0 +1,57 @@
+{
+  "id": "hobbit-hole-dark",
+  "label": "Bag End Study",
+  "mode": "dark",
+  "seeds": {
+    "background": "#110d0b",
+    "foreground": "#ebe4d8",
+    "primary": "#eb9438",
+    "primaryForeground": "#140b04",
+    "codeForeground": "#f5d082",
+    "sidebar": "#17120f",
+    "card": "#1d1713",
+    "homeGlow": "#eb842828",
+    "border": "#c9b49c1f",
+    "cardBorder": "#c9b49c29",
+    "link": "#88bfe6",
+    "success": "#78cc92",
+    "warning": "#f2bc52",
+    "error": "#f07268",
+    "sidebarStrong": "#0c0907",
+    "cardStrong": "#241c17",
+    "borderStrong": "#d9c2a845",
+    "cardBorderStrong": "#e5ceb454"
+  },
+  "syntax": {
+    "comment": "#8f8376",
+    "punctuation": "#a89d90",
+    "property": "#88bfe6",
+    "deleted": "#f07268",
+    "inserted": "#78cc92",
+    "tag": "#eb9438",
+    "constant": "#f2bc52",
+    "number": "#f2a45c",
+    "string": "#92d19c",
+    "attrName": "#edd084",
+    "builtin": "#7ac8d4",
+    "operator": "#d6a46e",
+    "variable": "#ebe4d8",
+    "attrValue": "#92d19c",
+    "keyword": "#c7a0eb",
+    "function": "#f0a958",
+    "className": "#f5d082",
+    "regex": "#e38aa4"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/hobbit-hole-dark-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/hobbit-hole-dark-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.76
+    }
+  }
+}
