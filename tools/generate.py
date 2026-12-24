@@ -76,7 +76,7 @@ THEME_LIGHT = {
         "chat": {
             "src": "assets/hobbit-hole-light-chat.svg",
             "rendering": "auto",
-            "opacity": 0.42,
+            "opacity": 0.54,
         },
     },
 }
@@ -188,19 +188,27 @@ def check_wcag(theme: dict) -> bool:
 
 
 def build_dust_motes() -> str:
-    """Lazy sunlit dust motes floating through the morning beam from the round window (Light mode)."""
+    """Visible, lazy golden dust motes sparkling through the morning sunbeam from the round window (Light mode)."""
     motes = [
-        (165, 290, 1.1, 14.5, -2.0), (218, 335, 0.9, 17.8, -6.2),
-        (264, 382, 1.2, 15.9, -10.4), (312, 428, 1.0, 19.2, -3.8),
-        (195, 412, 0.9, 16.4, -8.5), (288, 468, 1.1, 18.1, -12.1),
-        (356, 488, 0.9, 15.2, -5.0), (242, 310, 0.85, 20.0, -1.6),
-        (332, 396, 1.0, 16.8, -9.3), (148, 365, 0.9, 14.2, -4.4),
+        (158, 268, 1.7, 14.5, -2.0), (196, 305, 1.4, 17.8, -6.2),
+        (235, 342, 2.0, 15.9, -10.4), (272, 378, 1.5, 19.2, -3.8),
+        (312, 415, 1.9, 16.4, -8.5), (348, 452, 1.4, 18.1, -12.1),
+        (386, 488, 1.8, 15.2, -5.0), (422, 520, 1.5, 20.0, -1.6),
+        (182, 368, 1.6, 16.8, -9.3), (224, 412, 1.9, 14.2, -4.4),
+        (268, 456, 1.5, 18.7, -7.1), (318, 496, 2.0, 15.4, -11.6),
+        (365, 535, 1.6, 17.3, -2.9), (248, 286, 1.4, 19.5, -8.0),
+        (294, 338, 1.8, 16.1, -13.2), (342, 386, 1.5, 14.8, -5.7),
+        (392, 434, 1.7, 18.4, -10.1), (146, 332, 1.5, 17.0, -3.5),
     ]
-    return "\n      ".join(
-        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff6d6" class="dust-float" '
-        f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
-        for x, y, r, dur, delay in motes
-    )
+    out = []
+    for x, y, r, dur, delay in motes:
+        out.append(
+            f'<g class="dust-float" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">'
+            f'<circle cx="{x}" cy="{y}" r="{r * 2.4:.1f}" fill="#ffdf85" opacity="0.32" filter="url(#blurTight)"/>'
+            f'<circle cx="{x}" cy="{y}" r="{r:.1f}" fill="#fff8d6" opacity="0.92"/>'
+            f"</g>"
+        )
+    return "\n      ".join(out)
 
 
 def build_kettle_steam(is_dark: bool) -> str:
@@ -294,11 +302,11 @@ def render_svg(b64_img: str, variant: str, surface: str, synthetic_night: bool =
       <feGaussianBlur stdDeviation="3.8"/>
     </filter>
     <filter id="dayRichness" color-interpolation-filters="sRGB">
-      <feColorMatrix type="saturate" values="1.12" result="sat"/>
+      <feColorMatrix type="saturate" values="1.18" result="sat"/>
       <feComponentTransfer in="sat">
-        <feFuncR type="linear" slope="0.91" intercept="-0.01"/>
-        <feFuncG type="linear" slope="0.90" intercept="-0.01"/>
-        <feFuncB type="linear" slope="0.89" intercept="-0.01"/>
+        <feFuncR type="linear" slope="0.84" intercept="-0.02"/>
+        <feFuncG type="linear" slope="0.84" intercept="-0.02"/>
+        <feFuncB type="linear" slope="0.83" intercept="-0.02"/>
       </feComponentTransfer>
     </filter>
     <filter id="nightGrade" color-interpolation-filters="sRGB">
@@ -315,9 +323,9 @@ def render_svg(b64_img: str, variant: str, surface: str, synthetic_night: bool =
 
     <!-- Sunlight & Moonlight Window Beams -->
     <linearGradient id="sunBeamGrad" x1="20%" y1="0%" x2="70%" y2="100%">
-      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.34"/>
-      <stop offset="48%" stop-color="#ffe09e" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#ffd482" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#ffefc2" stop-opacity="0.22"/>
+      <stop offset="48%" stop-color="#ffd98a" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#ffc866" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="moonBeamGrad" x1="20%" y1="0%" x2="70%" y2="100%">
       <stop offset="0%" stop-color="#cce4ff" stop-opacity="0.24"/>
@@ -377,9 +385,9 @@ def render_svg(b64_img: str, variant: str, surface: str, synthetic_night: bool =
       50% {{ opacity: 0.96; }}
     }}
     @keyframes dustFloat {{
-      0%, 100% {{ transform: translate(0px, 0px) scale(0.75); opacity: 0.18; }}
-      40% {{ transform: translate(14px, 16px) scale(1.1); opacity: 0.82; }}
-      75% {{ transform: translate(-8px, 28px) scale(0.9); opacity: 0.45; }}
+      0%, 100% {{ transform: translate(0px, 0px) scale(0.8); opacity: 0.25; }}
+      38% {{ transform: translate(16px, 18px) scale(1.15); opacity: 0.96; }}
+      75% {{ transform: translate(-10px, 32px) scale(0.95); opacity: 0.60; }}
     }}
     /* Subtle Red-Orange Ripple Across Dying Hearth Embers */
     @keyframes emberRippleA {{
