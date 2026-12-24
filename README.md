@@ -1,6 +1,12 @@
-# Bag End Study (`hobbit-hole-agy-theme`)
+# Bag End Study
 
 A paired **Light & Dark** Antigravity UI theme set inside Bilbo's cozy, cluttered study at Bag End — curved oak beams, warm hearth embers, a steaming iron kettle, an open leather-bound chronicle by the round window, and a few quiet Middle-earth Easter eggs tucked into the shadows.
+
+| Light Mode | Dark Mode |
+| :---: | :---: |
+| ![Bag End Study — Light](docs/preview-light.jpg) | ![Bag End Study — Dark](docs/preview-dark.jpg) |
+
+*Static previews — inside Antigravity, dust motes float in the morning window light, the hearth kettle steams gently, distant fireworks pop outside after dark, and a certain plain gold ring on the mantel occasionally remembers its old script.*
 
 ## What's Inside
 
@@ -38,6 +44,10 @@ cp -r hobbit-hole-agy-theme/{plugin.json,README.md,themes,assets} ~/.gemini/conf
 
 ## Tweaking & Rebuilding
 
+Built deterministically with stdlib Python 3 — no external packages needed:
+
 ```bash
 python3 -B tools/generate.py
 ```
+
+This regenerates both theme JSONs and all four animated SVGs while enforcing WCAG contrast, XML well-formedness, and the `<= 400 KiB` SVG budget (identical to [CI](.github/workflows/build.yml)).
