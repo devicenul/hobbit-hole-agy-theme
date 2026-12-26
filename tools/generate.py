@@ -309,10 +309,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     else:
         if is_home:
             defs_parts.append(
-                """    <clipPath id="roundWindowClip">
-      <circle cx="182" cy="290" r="126"/>
-    </clipPath>
-    <radialGradient id="fwGlow" cx="50%" cy="50%" r="50%">
+                """    <radialGradient id="fwGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#fff2bd" stop-opacity="0.88"/>
       <stop offset="45%" stop-color="#ffaa3b" stop-opacity="0.38"/>
       <stop offset="100%" stop-color="#ff6a1a" stop-opacity="0"/>
@@ -359,7 +356,10 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
 
     if is_home:
         defs_parts.append(
-            f"""    <radialGradient id="ringFireGlow" cx="50%" cy="50%" r="50%">
+            f"""    <clipPath id="roundWindowClip">
+      <circle cx="182" cy="290" r="126"/>
+    </clipPath>
+    <radialGradient id="ringFireGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ff942e" stop-opacity="0.95"/>
       <stop offset="42%" stop-color="#ff2e06" stop-opacity="0.65"/>
       <stop offset="100%" stop-color="#8a0800" stop-opacity="0"/>
@@ -416,16 +416,34 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       74% { transform: translate(-4px, -44px) scale(1.52); opacity: 0.34; }
       100% { transform: translate(11px, -68px) scale(2.1); opacity: 0; }
     }
+    /* Occasional Hearth Ember-Pop Sparks Crackling Upward Inside the Grate */
+    @keyframes emberSparkA {
+      0%, 87% { transform: translate(0px, 0px) scale(0.4); opacity: 0; }
+      89% { transform: translate(2px, -8px) scale(1.15); opacity: 1; }
+      93% { transform: translate(-4px, -24px) scale(0.95); opacity: 0.85; }
+      97% { transform: translate(5px, -40px) scale(0.6); opacity: 0.35; }
+      100% { transform: translate(3px, -50px) scale(0.2); opacity: 0; }
+    }
+    @keyframes emberSparkB {
+      0%, 91% { transform: translate(0px, 0px) scale(0.4); opacity: 0; }
+      92.5% { transform: translate(-3px, -10px) scale(1.2); opacity: 1; }
+      95.5% { transform: translate(5px, -28px) scale(0.9); opacity: 0.82; }
+      98.2% { transform: translate(-2px, -44px) scale(0.55); opacity: 0.32; }
+      100% { transform: translate(-4px, -54px) scale(0.2); opacity: 0; }
+    }
     .beam-breathe { animation: beamBreathe 19.3s ease-in-out infinite -6.4s; }
     .hearth-wash { transform-box: fill-box; transform-origin: center; animation: hearthWashPulse 8.3s ease-in-out infinite -3.1s; }
     .ember-a { transform-box: fill-box; transform-origin: center; animation: emberRippleA 5.3s ease-in-out infinite -1.7s; }
     .ember-b { transform-box: fill-box; transform-origin: center; animation: emberRippleB 7.1s ease-in-out infinite -2.9s; }
     .ember-c { transform-box: fill-box; transform-origin: center; animation: emberRippleC 6.7s ease-in-out infinite -4.1s; }
+    .ember-spark-a { transform-box: fill-box; transform-origin: center; animation: emberSparkA 17.3s ease-out infinite -4.7s; }
+    .ember-spark-b { transform-box: fill-box; transform-origin: center; animation: emberSparkB 29.7s ease-out infinite -16.3s; }
     .steam-wisp { animation: steamWisp 15.7s ease-out infinite; }"""
     ]
     reduced_parts = [
         "      * { animation: none !important; }",
         "      .hearth-wash, .ember-a, .ember-b, .ember-c { opacity: 0.78; }",
+        "      .ember-spark-a, .ember-spark-b { opacity: 0; }",
         "      .steam-wisp { opacity: 0; }",
     ]
 
@@ -451,6 +469,19 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     .dust-b { transform-box: fill-box; transform-origin: center; animation: dustFloatB 18.1s ease-in-out infinite; }
     .dust-c { transform-box: fill-box; transform-origin: center; animation: dustFloatC 15.1s ease-in-out infinite; }"""
         )
+        if is_home:
+            style_parts.append(
+                """    /* Rare Soft-Edged Passing Hobbit Silhouette Outside the Round Window (prime 97s, -61s delay, ~3.5s pass) */
+    @keyframes windowSilhouettePass {
+      0%, 93.8% { transform: translate(34px, 344px); opacity: 0; }
+      94.4% { transform: translate(78px, 341px); opacity: 0.22; }
+      95.8% { transform: translate(182px, 338px); opacity: 0.26; }
+      97.0% { transform: translate(284px, 341px); opacity: 0.20; }
+      97.6%, 100% { transform: translate(328px, 344px); opacity: 0; }
+    }
+    .win-silhouette { animation: windowSilhouettePass 97s linear infinite -61s; }"""
+            )
+            reduced_parts.append("      .win-silhouette { opacity: 0; }")
     else:
         style_parts.append(
             """    /* Desynced Desk Candle Halo, Core and 6-Stop Draft Flame (Dark Mode) */
@@ -542,7 +573,24 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <ellipse cx="409" cy="393" rx="2.6" ry="5.6" fill="#fff4c4" class="candle-flame" filter="url(#blurTight)"/>
     </g>"""
     else:
-        window_fx = f"""
+        win_silhouette_xml = (
+            """
+    <!-- 1b. Rare Passing Hobbit Silhouette Outside the Round Window (Light Home-only) -->
+    <g id="window-passing-silhouette" clip-path="url(#roundWindowClip)" style="mix-blend-mode:multiply">
+      <g class="win-silhouette">
+        <g filter="url(#steamBlur)">
+          <!-- Soft traveling hat brim, crown & shoulders -->
+          <ellipse cx="0" cy="-26" rx="28" ry="6" fill="#2a241c"/>
+          <path d="M -14 -27 Q -4 -50 12 -46 Q 15 -36 14 -27 Z" fill="#2a241c"/>
+          <ellipse cx="0" cy="-14" rx="12" ry="11" fill="#2a241c"/>
+          <path d="M -30 48 Q -28 2 -12 -4 L 12 -4 Q 28 2 30 48 Z" fill="#2a241c"/>
+        </g>
+      </g>
+    </g>"""
+            if is_home
+            else ""
+        )
+        window_fx = f"""{win_silhouette_xml}
     <!-- 2. Golden Morning Sunbeam Split into 2 Muntin-Cast Shafts + Crisp Sparkle Dust Motes -->
     <g id="window-day-fx" style="mix-blend-mode:screen">
       <g filter="url(#blurSoft)">
@@ -553,6 +601,33 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
         {build_dust_motes(is_home)}
       </g>
     </g>"""
+
+    spark_op = "0.92" if is_home else "0.42"
+    ember_sparks_xml = (
+        """      <g opacity="0.92">
+        <g transform="translate(984,560)">
+          <g class="ember-spark-a">
+            <circle cx="0" cy="0" r="3.2" fill="#ff942e" opacity="0.45" filter="url(#blurTight)"/>
+            <circle cx="0" cy="0" r="1.15" fill="#fff4c4"/>
+          </g>
+        </g>
+        <g transform="translate(1004,558)">
+          <g class="ember-spark-b">
+            <circle cx="0" cy="0" r="2.8" fill="#ff7a24" opacity="0.42" filter="url(#blurTight)"/>
+            <circle cx="0" cy="0" r="1.0" fill="#ffebc2"/>
+          </g>
+        </g>
+      </g>"""
+        if is_home
+        else f"""      <g opacity="{spark_op}">
+        <g transform="translate(1004,558)">
+          <g class="ember-spark-b">
+            <circle cx="0" cy="0" r="2.6" fill="#ff7a24" opacity="0.40" filter="url(#blurTight)"/>
+            <circle cx="0" cy="0" r="0.95" fill="#ffebc2"/>
+          </g>
+        </g>
+      </g>"""
+    )
 
     ring_fx = (
         """
@@ -588,6 +663,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <ellipse cx="978" cy="566" rx="42" ry="18" fill="url(#emberGlow)" class="ember-a"/>
       <ellipse cx="1008" cy="562" rx="38" ry="16" fill="url(#emberGlow)" class="ember-b"/>
       <ellipse cx="992" cy="570" rx="28" ry="10" fill="#ff9436" opacity="0.58" class="ember-c" filter="url(#blurTight)"/>
+{ember_sparks_xml}
     </g>
 
     <!-- 5. Subtly Steaming Cast-Iron Kettle on the Hearth Hook -->
