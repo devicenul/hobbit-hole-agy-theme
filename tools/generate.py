@@ -336,6 +336,11 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="0%" stop-color="#ffcf78" stop-opacity="0.34"/>
       <stop offset="55%" stop-color="#e68a2e" stop-opacity="0.14"/>
       <stop offset="100%" stop-color="#8f3808" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="stingMoonGlint" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d8f0ff" stop-opacity="0.95"/>
+      <stop offset="40%" stop-color="#8ac8f5" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#3c78b8" stop-opacity="0"/>
     </radialGradient>"""
         )
 
@@ -507,9 +512,19 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     }
     .candle-halo { transform-box: fill-box; transform-origin: center; animation: candleHaloFlicker 4.7s ease-in-out infinite -1.9s; }
     .candle-core { transform-box: fill-box; transform-origin: center; animation: candleCoreFlicker 3.7s ease-in-out infinite -1.1s; }
-    .candle-flame { transform-box: fill-box; transform-origin: center bottom; animation: candleFlameDraft 2.37s ease-in-out infinite -0.9s; }"""
+    .candle-flame { transform-box: fill-box; transform-origin: center bottom; animation: candleFlameDraft 2.37s ease-in-out infinite -0.9s; }
+    /* Faint Cool Blue-Silver Moonlight Glint on Sting Beside the Hearth (Dark Mode, 43s coprime cycle) */
+    @keyframes stingGlint {
+      0%, 100% { opacity: 0.06; }
+      46% { opacity: 0.14; }
+      72% { opacity: 0.08; }
+    }
+    .sting-glint { animation: stingGlint 43s ease-in-out infinite -13.7s; }"""
         )
-        reduced_parts.append("      .candle-halo, .candle-core { opacity: 0.90; }")
+        reduced_parts.extend([
+            "      .candle-halo, .candle-core { opacity: 0.90; }",
+            "      .sting-glint { opacity: 0.06; }",
+        ])
         if is_home:
             style_parts.append(
                 """    /* Rare Distant Fireworks Outside the Round Window (coprime 89s and 113s cycles, Home-only) */
@@ -547,6 +562,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     if is_dark:
         candle_op = "1" if is_home else "0.78"
         book_op = "0.85" if is_home else "0.55"
+        sting_op = "1" if is_home else "0.58"
         win_fw_xml = (
             f"""      <g clip-path="url(#roundWindowClip)">
         {build_window_firework(142, 224, 89.0, -21.0, "#ffd86b", "#6ee7b7")}
@@ -571,6 +587,15 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <circle cx="409" cy="396" r="68" fill="url(#candleHalo)" class="candle-halo"/>
       <circle cx="409" cy="396" r="22" fill="url(#candleCore)" class="candle-core"/>
       <ellipse cx="409" cy="393" rx="2.6" ry="5.6" fill="#fff4c4" class="candle-flame" filter="url(#blurTight)"/>
+    </g>
+
+    <!-- 3b. Faint Cool Blue-Silver Moonlight Glint on Sting Beside the Hearth (1142, 468 -> 1156, 508) -->
+    <g id="sting-moonlight-glint" opacity="{sting_op}" style="mix-blend-mode:screen">
+      <g class="sting-glint">
+        <ellipse cx="1149" cy="490" rx="22" ry="34" fill="url(#stingMoonGlint)" transform="rotate(-17 1149 490)"/>
+        <line x1="1144" y1="471" x2="1156" y2="508" stroke="#e6f6ff" stroke-width="1.35" stroke-linecap="round" filter="url(#blurTight)"/>
+        <circle cx="1142" cy="469" r="3.4" fill="url(#stingMoonGlint)"/>
+      </g>
     </g>"""
     else:
         win_silhouette_xml = (
