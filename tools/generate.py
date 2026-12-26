@@ -282,7 +282,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
         """    <filter id="blurSoft" x="-25%" y="-25%" width="150%" height="150%">
       <feGaussianBlur stdDeviation="7"/>
     </filter>
-    <filter id="blurTight" x="-30%" y="-30%" width="160%" height="160%">
+    <filter id="blurTight" x="-100%" y="-100%" width="300%" height="300%">
       <feGaussianBlur stdDeviation="1.4"/>
     </filter>
     <filter id="steamBlur" x="-40%" y="-40%" width="180%" height="180%">
@@ -290,8 +290,10 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     </filter>"""
     ]
     if not is_dark:
+        sb_top = "0.24" if is_home else "0.32"
+        sb_mid = "0.11" if is_home else "0.16"
         defs_parts.append(
-            """    <filter id="dayRichness" color-interpolation-filters="sRGB">
+            f"""    <filter id="dayRichness" color-interpolation-filters="sRGB">
       <feColorMatrix type="saturate" values="1.18" result="sat"/>
       <feComponentTransfer in="sat">
         <feFuncR type="linear" slope="0.84" intercept="-0.02"/>
@@ -301,22 +303,19 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     </filter>
     <!-- Sunlight Window Shafts -->
     <linearGradient id="sunBeamGrad" x1="20%" y1="0%" x2="70%" y2="100%">
-      <stop offset="0%" stop-color="#ffefc2" stop-opacity="0.22"/>
-      <stop offset="48%" stop-color="#ffd98a" stop-opacity="0.10"/>
+      <stop offset="0%" stop-color="#ffefc2" stop-opacity="{sb_top}"/>
+      <stop offset="48%" stop-color="#ffd98a" stop-opacity="{sb_mid}"/>
       <stop offset="100%" stop-color="#ffc866" stop-opacity="0"/>
     </linearGradient>"""
         )
     else:
-        if is_home:
-            defs_parts.append(
-                """    <radialGradient id="fwGlow" cx="50%" cy="50%" r="50%">
+        defs_parts.append(
+            """    <radialGradient id="fwGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#fff2bd" stop-opacity="0.88"/>
       <stop offset="45%" stop-color="#ffaa3b" stop-opacity="0.38"/>
       <stop offset="100%" stop-color="#ff6a1a" stop-opacity="0"/>
-    </radialGradient>"""
-            )
-        defs_parts.append(
-            """    <!-- Moonlight Shaft & Desk Candle -->
+    </radialGradient>
+    <!-- Moonlight Shaft & Desk Candle -->
     <linearGradient id="moonBeamGrad" x1="20%" y1="0%" x2="70%" y2="100%">
       <stop offset="0%" stop-color="#cce4ff" stop-opacity="0.24"/>
       <stop offset="50%" stop-color="#8cb4e0" stop-opacity="0.10"/>
@@ -359,17 +358,20 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     </radialGradient>"""
     )
 
-    if is_home:
-        defs_parts.append(
-            f"""    <clipPath id="roundWindowClip">
+    defs_parts.append(
+        """    <clipPath id="roundWindowClip">
       <circle cx="182" cy="290" r="126"/>
     </clipPath>
     <radialGradient id="ringFireGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ff942e" stop-opacity="0.95"/>
       <stop offset="42%" stop-color="#ff2e06" stop-opacity="0.65"/>
       <stop offset="100%" stop-color="#8a0800" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
+    </radialGradient>"""
+    )
+
+    if is_home:
+        defs_parts.append(
+            f"""    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="{base_bg}" stop-opacity="0"/>
       <stop offset="48%" stop-color="{base_bg}" stop-opacity="0.72"/>
       <stop offset="84%" stop-color="{base_bg}" stop-opacity="0.98"/>
@@ -474,19 +476,18 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     .dust-b { transform-box: fill-box; transform-origin: center; animation: dustFloatB 18.1s ease-in-out infinite; }
     .dust-c { transform-box: fill-box; transform-origin: center; animation: dustFloatC 15.1s ease-in-out infinite; }"""
         )
-        if is_home:
-            style_parts.append(
-                """    /* Rare Soft-Edged Passing Hobbit Silhouette Outside the Round Window (prime 97s, -61s delay, ~3.5s pass) */
+        style_parts.append(
+            """    /* Soft-Edged Passing Hobbit Silhouette Outside the Round Window (prime 61s, -39s delay -> ~13.5s first pass) */
     @keyframes windowSilhouettePass {
-      0%, 93.8% { transform: translate(34px, 344px); opacity: 0; }
-      94.4% { transform: translate(78px, 341px); opacity: 0.22; }
-      95.8% { transform: translate(182px, 338px); opacity: 0.26; }
-      97.0% { transform: translate(284px, 341px); opacity: 0.20; }
-      97.6%, 100% { transform: translate(328px, 344px); opacity: 0; }
+      0%, 86% { transform: translate(34px, 344px); opacity: 0; }
+      88% { transform: translate(78px, 341px); opacity: 0.24; }
+      92% { transform: translate(182px, 338px); opacity: 0.28; }
+      96% { transform: translate(284px, 341px); opacity: 0.22; }
+      98%, 100% { transform: translate(328px, 344px); opacity: 0; }
     }
-    .win-silhouette { animation: windowSilhouettePass 97s linear infinite -61s; }"""
-            )
-            reduced_parts.append("      .win-silhouette { opacity: 0; }")
+    .win-silhouette { animation: windowSilhouettePass 61s linear infinite -39s; }"""
+        )
+        reduced_parts.append("      .win-silhouette { opacity: 0; }")
     else:
         style_parts.append(
             """    /* Desynced Desk Candle Halo, Core and 6-Stop Draft Flame (Dark Mode) */
@@ -513,66 +514,60 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     .candle-halo { transform-box: fill-box; transform-origin: center; animation: candleHaloFlicker 4.7s ease-in-out infinite -1.9s; }
     .candle-core { transform-box: fill-box; transform-origin: center; animation: candleCoreFlicker 3.7s ease-in-out infinite -1.1s; }
     .candle-flame { transform-box: fill-box; transform-origin: center bottom; animation: candleFlameDraft 2.37s ease-in-out infinite -0.9s; }
-    /* Faint Cool Blue-Silver Moonlight Glint on Sting Beside the Hearth (Dark Mode, 43s coprime cycle) */
+    /* Cool Blue-Silver Moonlight Glint on Sting Beside the Hearth (Dark Mode, 43s coprime cycle) */
     @keyframes stingGlint {
-      0%, 100% { opacity: 0.06; }
-      46% { opacity: 0.14; }
-      72% { opacity: 0.08; }
+      0%, 100% { opacity: 0.14; }
+      46% { opacity: 0.46; }
+      72% { opacity: 0.22; }
     }
-    .sting-glint { animation: stingGlint 43s ease-in-out infinite -13.7s; }"""
+    .sting-glint { animation: stingGlint 43s ease-in-out infinite -13.7s; }
+
+    /* Distant Fireworks Outside the Round Window (coprime 59s and 79s cycles) */
+    @keyframes winFw {
+      0%, 84% { transform: scale(0.1); opacity: 0; }
+      88% { transform: scale(1.0); opacity: 0.96; }
+      94% { transform: scale(1.45); opacity: 0.68; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    .win-fw { transform-box: fill-box; transform-origin: center; animation: winFw 59s ease-out infinite; }"""
         )
         reduced_parts.extend([
             "      .candle-halo, .candle-core { opacity: 0.90; }",
-            "      .sting-glint { opacity: 0.06; }",
+            "      .sting-glint { opacity: 0.28; }",
+            "      .win-fw { opacity: 0; }",
         ])
-        if is_home:
-            style_parts.append(
-                """    /* Rare Distant Fireworks Outside the Round Window (coprime 89s and 113s cycles, Home-only) */
-    @keyframes winFw {
-      0%, 92% { transform: scale(0.1); opacity: 0; }
-      94.5% { transform: scale(1.0); opacity: 0.95; }
-      97.5% { transform: scale(1.45); opacity: 0.65; }
-      100% { transform: scale(1.7); opacity: 0; }
-    }
-    .win-fw { transform-box: fill-box; transform-origin: center; animation: winFw 89s ease-out infinite; }"""
-            )
-            reduced_parts.append("      .win-fw { opacity: 0; }")
 
-    if is_home:
-        style_parts.append(
-            """    /* Infrequent Fiery Red Script Rippling Across the One Ring on the Mantel (prime 83s, -52s delay -> ~17.7s first flash) */
+    style_parts.append(
+        """    /* Fiery Red Script Rippling Across the One Ring on the Mantel (prime 53s, -26s delay -> ~10s first flash) */
     @keyframes ringScriptCycle {
-      0%, 84% { opacity: 0; }
-      88% { opacity: 0.95; }
-      93% { opacity: 0.88; }
-      97%, 100% { opacity: 0; }
+      0%, 68% { opacity: 0; }
+      74% { opacity: 0.96; }
+      88% { opacity: 0.90; }
+      95%, 100% { opacity: 0; }
     }
     @keyframes ringScriptRipple {
       from { stroke-dashoffset: 24; }
       to { stroke-dashoffset: 0; }
     }
-    .ring-script-wrap { animation: ringScriptCycle 83s ease-in-out infinite -52s; }
+    .ring-script-wrap { animation: ringScriptCycle 53s ease-in-out infinite -26s; }
     .ring-script-dash { stroke-dasharray: 4 3 3 2; animation: ringScriptRipple 4.5s linear infinite; }"""
-        )
-        reduced_parts.append("      .ring-script-wrap { opacity: 0.35; }")
+    )
+    reduced_parts.append("      .ring-script-wrap { opacity: 0.35; }")
 
     style_xml = "\n\n".join(style_parts) + "\n\n    @media (prefers-reduced-motion: reduce) {\n" + "\n".join(reduced_parts) + "\n    }"
 
     hearth_op = "1" if is_home else "0.78"
+    calm_cls = '' if is_home else ' class="calm-hide"'
     if is_dark:
         candle_op = "1" if is_home else "0.78"
         book_op = "0.85" if is_home else "0.55"
-        sting_op = "1" if is_home else "0.58"
-        win_fw_xml = (
-            f"""      <g clip-path="url(#roundWindowClip)">
-        {build_window_firework(142, 224, 89.0, -21.0, "#ffd86b", "#6ee7b7")}
-        {build_window_firework(232, 212, 113.0, -67.0, "#ffb86c", "#f472b6")}
+        sting_op = "1" if is_home else "0.85"
+        win_fw_xml = f"""      <g clip-path="url(#roundWindowClip)"{calm_cls}>
+        {build_window_firework(142, 224, 59.0, -40.0, "#ffd86b", "#6ee7b7")}
+        {build_window_firework(232, 212, 79.0, -44.0, "#ffb86c", "#f472b6")}
       </g>"""
-            if is_home
-            else ""
-        )
         window_fx = f"""
-    <!-- 2. Night Round Window: Moonlight Shaft + Rare Distant Fireworks Outside (Home-only) -->
+    <!-- 2. Night Round Window: Moonlight Shaft + Distant Fireworks Outside -->
     <g id="window-night-fx" style="mix-blend-mode:screen">
 {win_fw_xml}
       <!-- Cool silver moonlight streaming across Bilbo's open book and desk -->
@@ -589,7 +584,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <ellipse cx="409" cy="393" rx="2.6" ry="5.6" fill="#fff4c4" class="candle-flame" filter="url(#blurTight)"/>
     </g>
 
-    <!-- 3b. Faint Cool Blue-Silver Moonlight Glint on Sting Beside the Hearth (1142, 468 -> 1156, 508) -->
+    <!-- 3b. Cool Blue-Silver Moonlight Glint on Sting Beside the Hearth (1142, 468 -> 1156, 508) -->
     <g id="sting-moonlight-glint" opacity="{sting_op}" style="mix-blend-mode:screen">
       <g class="sting-glint">
         <ellipse cx="1149" cy="490" rx="22" ry="34" fill="url(#stingMoonGlint)" transform="rotate(-17 1149 490)"/>
@@ -598,10 +593,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       </g>
     </g>"""
     else:
-        win_silhouette_xml = (
-            """
-    <!-- 1b. Rare Passing Hobbit Silhouette Outside the Round Window (Light Home-only) -->
-    <g id="window-passing-silhouette" clip-path="url(#roundWindowClip)" style="mix-blend-mode:multiply">
+        win_silhouette_xml = f"""
+    <!-- 1b. Passing Hobbit Silhouette Outside the Round Window (Light mode) -->
+    <g id="window-passing-silhouette"{calm_cls} clip-path="url(#roundWindowClip)" style="mix-blend-mode:multiply">
       <g class="win-silhouette">
         <g filter="url(#steamBlur)">
           <!-- Soft traveling hat brim, crown & shoulders -->
@@ -612,9 +606,6 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
         </g>
       </g>
     </g>"""
-            if is_home
-            else ""
-        )
         window_fx = f"""{win_silhouette_xml}
     <!-- 2. Golden Morning Sunbeam Split into 2 Muntin-Cast Shafts + Crisp Sparkle Dust Motes -->
     <g id="window-day-fx" style="mix-blend-mode:screen">
@@ -627,10 +618,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       </g>
     </g>"""
 
-    spark_op = "0.92" if is_home else "0.42"
-    ember_sparks_xml = (
-        """      <g opacity="0.92">
-        <g transform="translate(984,560)">
+    spark_op = "0.92" if is_home else "0.72"
+    ember_sparks_xml = f"""      <g opacity="{spark_op}">
+        <g transform="translate(984,560)"{calm_cls}>
           <g class="ember-spark-a">
             <circle cx="0" cy="0" r="3.2" fill="#ff942e" opacity="0.45" filter="url(#blurTight)"/>
             <circle cx="0" cy="0" r="1.15" fill="#fff4c4"/>
@@ -643,28 +633,15 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
           </g>
         </g>
       </g>"""
-        if is_home
-        else f"""      <g opacity="{spark_op}">
-        <g transform="translate(1004,558)">
-          <g class="ember-spark-b">
-            <circle cx="0" cy="0" r="2.6" fill="#ff7a24" opacity="0.40" filter="url(#blurTight)"/>
-            <circle cx="0" cy="0" r="0.95" fill="#ffebc2"/>
-          </g>
-        </g>
-      </g>"""
-    )
 
-    ring_fx = (
-        """
-    <!-- 6. Easter Egg (Home-only): The One Ring on the Mantel (926, 281) — Rare Fiery Red Script Ripple -->
-    <g id="one-ring-easter-egg" class="ring-script-wrap" style="mix-blend-mode:screen">
+    ring_cls = "ring-script-wrap" if is_home else "ring-script-wrap calm-hide"
+    ring_fx = f"""
+    <!-- 6. Easter Egg: The One Ring on the Mantel (926, 281) — Fiery Red Script Ripple -->
+    <g id="one-ring-easter-egg" class="{ring_cls}" style="mix-blend-mode:screen">
       <ellipse cx="926" cy="281" rx="18" ry="10" fill="url(#ringFireGlow)"/>
       <ellipse cx="926" cy="281" rx="8.5" ry="3.2" fill="none" stroke="#ff3808" stroke-width="1.6" filter="url(#blurTight)"/>
       <path d="M 918.5 281.5 Q 926 284.5 933.5 281.5" fill="none" stroke="#ffcf5c" stroke-width="1.15" stroke-linecap="round" class="ring-script-dash"/>
     </g>"""
-        if is_home
-        else ""
-    )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
   <defs>
