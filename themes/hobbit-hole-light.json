@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/hobbit-hole-light-chat.svg",
       "rendering": "auto",
-      "opacity": 0.54
+      "opacity": 0.4
     }
   }
 }

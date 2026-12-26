@@ -76,7 +76,7 @@ THEME_LIGHT = {
         "chat": {
             "src": "assets/hobbit-hole-light-chat.svg",
             "rendering": "auto",
-            "opacity": 0.54,
+            "opacity": 0.40,
         },
     },
 }
@@ -134,7 +134,7 @@ THEME_DARK = {
         "chat": {
             "src": "assets/hobbit-hole-dark-chat.svg",
             "rendering": "auto",
-            "opacity": 0.76,
+            "opacity": 0.63,
         },
     },
 }
@@ -173,58 +173,78 @@ def check_wcag(theme: dict) -> bool:
         ("warning / card", seeds["warning"], seeds["card"], 3.0),
         ("error / background", seeds["error"], seeds["background"], 3.0),
         ("error / card", seeds["error"], seeds["card"], 3.0),
-        ("syntax.comment / background", syntax["comment"], seeds["background"], 3.0),
-        ("syntax.comment / card", syntax["comment"], seeds["card"], 3.0),
     ]
+    for token, color in syntax.items():
+        for surface_key in ("background", "card", "cardStrong"):
+            checks.append((f"syntax.{token} / {surface_key}", color, seeds[surface_key], 4.5))
     print(f"WCAG 2.1 Contrast Check ({theme['id']}):")
     ok = True
+    failed = 0
     for name, fg, bg, req in checks:
         ratio = contrast_ratio(fg, bg)
         status = "PASS" if ratio >= req else "LOW"
         if status == "LOW":
             ok = False
-        print(f"  {status:4s}  {ratio:5.2f}:1 (req >= {req:.1f}:1)  {name} ({fg} on {bg})")
+            failed += 1
+            print(f"  {status:4s}  {ratio:5.2f}:1 (req >= {req:.1f}:1)  {name} ({fg} on {bg})")
+        elif not name.startswith("syntax."):
+            print(f"  {status:4s}  {ratio:5.2f}:1 (req >= {req:.1f}:1)  {name} ({fg} on {bg})")
+    if ok:
+        print(f"  PASS  all {len(syntax)} syntax tokens >= 4.5:1 on background, card, cardStrong")
+    else:
+        print(f"  FAIL  {failed} contrast check(s) below threshold")
     return ok
 
 
-def build_dust_motes() -> str:
+def build_dust_motes(is_home: bool) -> str:
     """Visible, lazy golden dust motes sparkling through the morning sunbeam from the round window (Light mode)."""
     motes = [
-        (158, 268, 1.7, 14.5, -2.0), (196, 305, 1.4, 17.8, -6.2),
-        (235, 342, 2.0, 15.9, -10.4), (272, 378, 1.5, 19.2, -3.8),
-        (312, 415, 1.9, 16.4, -8.5), (348, 452, 1.4, 18.1, -12.1),
-        (386, 488, 1.8, 15.2, -5.0), (422, 520, 1.5, 20.0, -1.6),
-        (182, 368, 1.6, 16.8, -9.3), (224, 412, 1.9, 14.2, -4.4),
-        (268, 456, 1.5, 18.7, -7.1), (318, 496, 2.0, 15.4, -11.6),
-        (365, 535, 1.6, 17.3, -2.9), (248, 286, 1.4, 19.5, -8.0),
-        (294, 338, 1.8, 16.1, -13.2), (342, 386, 1.5, 14.8, -5.7),
-        (392, 434, 1.7, 18.4, -10.1), (146, 332, 1.5, 17.0, -3.5),
+        # (x, y, r, dur, delay, cls)
+        (158, 268, 1.7, 13.7, -2.3, "dust-a"), (196, 305, 1.4, 17.9, -6.4, "dust-b"),
+        (235, 342, 2.0, 15.1, -10.7, "dust-c"), (272, 378, 1.5, 19.3, -3.9, "dust-a"),
+        (312, 415, 1.9, 16.3, -8.6, "dust-b"), (348, 452, 1.4, 18.1, -12.3, "dust-c"),
+        (386, 488, 1.8, 14.9, -5.1, "dust-a"), (422, 520, 1.5, 21.1, -1.7, "dust-b"),
+        (182, 368, 1.6, 16.7, -9.4, "dust-c"), (224, 412, 1.9, 14.3, -4.5, "dust-a"),
+        (268, 456, 1.5, 18.7, -7.2, "dust-b"), (318, 496, 2.0, 15.7, -11.8, "dust-c"),
+        (365, 535, 1.6, 17.3, -2.9, "dust-a"), (248, 286, 1.4, 19.7, -8.1, "dust-b"),
+        (294, 338, 1.8, 16.1, -13.4, "dust-c"), (342, 386, 1.5, 14.7, -5.8, "dust-a"),
+        (392, 434, 1.7, 18.3, -10.2, "dust-b"), (146, 332, 1.5, 17.1, -3.6, "dust-c"),
     ]
+    active = motes if is_home else motes[::2]
     out = []
-    for x, y, r, dur, delay in motes:
+    for x, y, r, dur, delay, cls in active:
         out.append(
-            f'<g class="dust-float" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">'
-            f'<circle cx="{x}" cy="{y}" r="{r * 2.4:.1f}" fill="#ffdf85" opacity="0.32" filter="url(#blurTight)"/>'
+            f'<g class="{cls}" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">'
+            f'<circle cx="{x}" cy="{y}" r="{r * 2.4:.1f}" fill="#ffdf85" opacity="0.34" filter="url(#blurTight)"/>'
             f'<circle cx="{x}" cy="{y}" r="{r:.1f}" fill="#fff8d6" opacity="0.92"/>'
             f"</g>"
         )
     return "\n      ".join(out)
 
 
-def build_kettle_steam(is_dark: bool) -> str:
+def build_kettle_steam(is_dark: bool, is_home: bool) -> str:
     """Subtle, slow wisps of steam curling up from the cast-iron kettle spout at (946, 480)."""
     col = "#c8d0dc" if is_dark else "#f5f2ec"
-    op = "0.28" if is_dark else "0.38"
-    puffs = []
-    for i, (dur, delay, r) in enumerate([(13.5, -1.2, 4.2), (15.8, -6.4, 5.0), (18.2, -11.9, 4.6)]):
-        puffs.append(
-            f'<circle cx="0" cy="0" r="{r:.1f}" fill="{col}" class="steam-wisp" '
-            f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
-        )
+    if is_home:
+        op = "0.28" if is_dark else "0.38"
+    else:
+        op = "0.20" if is_dark else "0.28"
+    all_puffs = [
+        (13.1, -1.2, 4.0),
+        (15.7, -5.3, 4.8),
+        (17.9, -9.8, 4.4),
+        (21.1, -14.7, 5.1),
+    ]
+    active = all_puffs if is_home else all_puffs[:2]
+    puffs = [
+        f'<circle cx="0" cy="0" r="{r:.1f}" fill="{col}" class="steam-wisp" '
+        f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
+        for dur, delay, r in active
+    ]
     return f'<g transform="translate(946,480)" opacity="{op}" filter="url(#steamBlur)">' + "".join(puffs) + "</g>"
 
 
-def build_window_firework(cx: int, cy: int, delay_s: float, c1: str, c2: str) -> str:
+def build_window_firework(cx: int, cy: int, dur_s: float, delay_s: float, c1: str, c2: str) -> str:
     """Rare distant firework flashing far outside in the night sky through the round Hobbit window."""
     arcs = [
         (0, -12, c1), (9, -8, c2), (12, 1, c1), (8, 9, c2),
@@ -235,73 +255,43 @@ def build_window_firework(cx: int, cy: int, delay_s: float, c1: str, c2: str) ->
     )
     return f"""
         <g transform="translate({cx},{cy})">
-          <g class="win-fw" style="animation-delay:{delay_s:.1f}s">
-            <circle cx="0" cy="0" r="18" fill="url(#fwGlow)" filter="url(#blurGlow)"/>
+          <g class="win-fw" style="animation-duration:{dur_s:.1f}s;animation-delay:{delay_s:.1f}s">
+            <circle cx="0" cy="0" r="18" fill="url(#fwGlow)"/>
             {sparks}
             <circle cx="0" cy="0" r="2.2" fill="#fffbe6"/>
           </g>
         </g>"""
 
 
-def render_svg(b64_img: str, variant: str, surface: str, synthetic_night: bool = False) -> str:
+def render_svg(b64_img: str, variant: str, surface: str) -> str:
     is_dark = variant == "dark"
-    y_shift = -38 if surface == "home" else 0
+    is_home = surface == "home"
+    y_shift = -38 if is_home else 0
 
     base_bg = "#110d0b" if is_dark else "#efe9dc"
-    if is_dark:
-        img_filter = ' filter="url(#nightGrade)"' if synthetic_night else ""
-    else:
-        img_filter = ' filter="url(#dayRichness)"'
+    img_filter = "" if is_dark else ' filter="url(#dayRichness)"'
 
     extra_fade = (
         '<rect x="0" y="555" width="1344" height="201" fill="url(#homeBottomFade)"/>'
-        if surface == "home"
+        if is_home
         else '<rect x="0" y="0" width="1344" height="756" fill="url(#chatVignette)"/>'
     )
 
-    if is_dark:
-        window_fx = f"""
-    <!-- 2. Night Round Window: Moonlight Shaft + Rare Distant Fireworks Outside -->
-    <g id="window-night-fx" style="mix-blend-mode:screen">
-      <g clip-path="url(#roundWindowClip)">
-        {build_window_firework(142, 224, -18.0, "#ffd86b", "#6ee7b7")}
-        {build_window_firework(232, 212, -59.0, "#ffb86c", "#f472b6")}
-      </g>
-      <!-- Cool silver moonlight streaming across Bilbo's open book and desk -->
-      <polygon points="118,168 278,225 468,610 115,610" fill="url(#moonBeamGrad)" class="beam-breathe" filter="url(#blurSoft)"/>
-    </g>
-
-    <!-- 3. Bilbo's Flickering Desk Candle illuminating the Red Book (wick at 409, 397) -->
-    <g id="desk-candle" style="mix-blend-mode:screen">
-      <circle cx="409" cy="396" r="68" fill="url(#candleHalo)" class="candle-flicker" filter="url(#blurSoft)"/>
-      <circle cx="409" cy="396" r="22" fill="url(#candleCore)" class="candle-flicker" filter="url(#blurGlow)"/>
-      <ellipse cx="409" cy="393" rx="2.6" ry="5.6" fill="#fff4c4" class="candle-flame" filter="url(#blurTight)"/>
-    </g>"""
-    else:
-        window_fx = f"""
-    <!-- 2. Golden Morning Sunbeam Streaming Through the Round Window + Lazy Dust Motes -->
-    <g id="window-day-fx" style="mix-blend-mode:screen">
-      <polygon points="118,168 278,225 480,625 112,625" fill="url(#sunBeamGrad)" class="beam-breathe" filter="url(#blurSoft)"/>
-      <g filter="url(#blurTight)">
-        {build_dust_motes()}
-      </g>
-    </g>"""
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <filter id="blurSoft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="16"/>
-    </filter>
-    <filter id="blurGlow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="5.5"/>
+    # Conditional <defs> per (variant, surface)
+    defs_parts = [
+        """    <filter id="blurSoft" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="7"/>
     </filter>
     <filter id="blurTight" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="1.4"/>
     </filter>
     <filter id="steamBlur" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="3.8"/>
-    </filter>
-    <filter id="dayRichness" color-interpolation-filters="sRGB">
+    </filter>"""
+    ]
+    if not is_dark:
+        defs_parts.append(
+            """    <filter id="dayRichness" color-interpolation-filters="sRGB">
       <feColorMatrix type="saturate" values="1.18" result="sat"/>
       <feComponentTransfer in="sat">
         <feFuncR type="linear" slope="0.84" intercept="-0.02"/>
@@ -309,31 +299,51 @@ def render_svg(b64_img: str, variant: str, surface: str, synthetic_night: bool =
         <feFuncB type="linear" slope="0.83" intercept="-0.02"/>
       </feComponentTransfer>
     </filter>
-    <filter id="nightGrade" color-interpolation-filters="sRGB">
-      <feColorMatrix type="matrix"
-        values="0.34 0.08 0.04 0 -0.02
-                0.08 0.30 0.08 0 -0.02
-                0.04 0.12 0.38 0  0.00
-                0    0    0    1  0"/>
-    </filter>
-
-    <clipPath id="roundWindowClip">
-      <circle cx="182" cy="290" r="126"/>
-    </clipPath>
-
-    <!-- Sunlight & Moonlight Window Beams -->
+    <!-- Sunlight Window Shafts -->
     <linearGradient id="sunBeamGrad" x1="20%" y1="0%" x2="70%" y2="100%">
       <stop offset="0%" stop-color="#ffefc2" stop-opacity="0.22"/>
       <stop offset="48%" stop-color="#ffd98a" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#ffc866" stop-opacity="0"/>
-    </linearGradient>
+    </linearGradient>"""
+        )
+    else:
+        if is_home:
+            defs_parts.append(
+                """    <clipPath id="roundWindowClip">
+      <circle cx="182" cy="290" r="126"/>
+    </clipPath>
+    <radialGradient id="fwGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff2bd" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#ffaa3b" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ff6a1a" stop-opacity="0"/>
+    </radialGradient>"""
+            )
+        defs_parts.append(
+            """    <!-- Moonlight Shaft & Desk Candle -->
     <linearGradient id="moonBeamGrad" x1="20%" y1="0%" x2="70%" y2="100%">
       <stop offset="0%" stop-color="#cce4ff" stop-opacity="0.24"/>
       <stop offset="50%" stop-color="#8cb4e0" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#587ca8" stop-opacity="0"/>
     </linearGradient>
+    <radialGradient id="candleHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd67a" stop-opacity="0.54"/>
+      <stop offset="48%" stop-color="#e88a24" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#9e3c08" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="candleCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#ffba4d" stop-opacity="0.50"/>
+      <stop offset="100%" stop-color="#e67214" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bookCandleBounce" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffcf78" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#e68a2e" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#8f3808" stop-opacity="0"/>
+    </radialGradient>"""
+        )
 
-    <!-- Hearth Embers, Desk Candle & One Ring Red Script -->
+    defs_parts.append(
+        f"""    <!-- Hearth Embers -->
     <radialGradient id="emberGlow" cx="50%" cy="55%" r="50%">
       <stop offset="0%" stop-color="#ff8c2e" stop-opacity="0.88"/>
       <stop offset="42%" stop-color="#e63208" stop-opacity="0.52"/>
@@ -341,118 +351,228 @@ def render_svg(b64_img: str, variant: str, surface: str, synthetic_night: bool =
       <stop offset="100%" stop-color="#3a0400" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="hearthWash" cx="50%" cy="68%" r="52%">
-      <stop offset="0%" stop-color="#ff6a1a" stop-opacity="{"0.34" if is_dark else "0.18"}"/>
+      <stop offset="0%" stop-color="#ff6a1a" stop-opacity="{"0.32" if is_dark else "0.17"}"/>
       <stop offset="60%" stop-color="#b82406" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#4a0800" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="candleHalo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffd67a" stop-opacity="0.56"/>
-      <stop offset="48%" stop-color="#e88a24" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#9e3c08" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="candleCore" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.92"/>
-      <stop offset="55%" stop-color="#ffba4d" stop-opacity="0.52"/>
-      <stop offset="100%" stop-color="#e67214" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="ringFireGlow" cx="50%" cy="50%" r="50%">
+    </radialGradient>"""
+    )
+
+    if is_home:
+        defs_parts.append(
+            f"""    <radialGradient id="ringFireGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ff942e" stop-opacity="0.95"/>
       <stop offset="42%" stop-color="#ff2e06" stop-opacity="0.65"/>
       <stop offset="100%" stop-color="#8a0800" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="fwGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff2bd" stop-opacity="0.88"/>
-      <stop offset="45%" stop-color="#ffaa3b" stop-opacity="0.38"/>
-      <stop offset="100%" stop-color="#ff6a1a" stop-opacity="0"/>
-    </radialGradient>
-
     <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="{base_bg}" stop-opacity="0"/>
       <stop offset="48%" stop-color="{base_bg}" stop-opacity="0.72"/>
       <stop offset="84%" stop-color="{base_bg}" stop-opacity="0.98"/>
       <stop offset="100%" stop-color="{base_bg}" stop-opacity="1"/>
-    </linearGradient>
-    <radialGradient id="chatVignette" cx="50%" cy="48%" r="74%">
-      <stop offset="0%" stop-color="{base_bg}" stop-opacity="{0.14 if is_dark else 0.04}"/>
-      <stop offset="72%" stop-color="{base_bg}" stop-opacity="{0.24 if is_dark else 0.10}"/>
-      <stop offset="100%" stop-color="{base_bg}" stop-opacity="{0.54 if is_dark else 0.22}"/>
-    </radialGradient>
+    </linearGradient>"""
+        )
+    else:
+        defs_parts.append(
+            f"""    <radialGradient id="chatVignette" cx="50%" cy="48%" r="74%">
+      <stop offset="0%" stop-color="{base_bg}" stop-opacity="{0.28 if is_dark else 0.04}"/>
+      <stop offset="72%" stop-color="{base_bg}" stop-opacity="{0.36 if is_dark else 0.10}"/>
+      <stop offset="100%" stop-color="{base_bg}" stop-opacity="{0.58 if is_dark else 0.22}"/>
+    </radialGradient>"""
+        )
+    defs_xml = "\n".join(defs_parts)
+
+    # Conditional <style> per (variant, surface)
+    style_parts = [
+        """    @keyframes beamBreathe {
+      0%, 100% { opacity: 0.68; }
+      50% { opacity: 0.96; }
+    }
+    /* Desynced Hearth Wash + 3 Coal Clusters */
+    @keyframes hearthWashPulse {
+      0%, 100% { opacity: 0.56; transform: scale(0.97); }
+      44% { opacity: 0.92; transform: scale(1.04); }
+      76% { opacity: 0.66; transform: scale(0.99); }
+    }
+    @keyframes emberRippleA {
+      0%, 100% { opacity: 0.48; transform: scale(0.94); }
+      35% { opacity: 0.94; transform: scale(1.06); }
+      68% { opacity: 0.60; transform: scale(0.98); }
+    }
+    @keyframes emberRippleB {
+      0%, 100% { opacity: 0.78; transform: scale(1.02); }
+      42% { opacity: 0.42; transform: scale(0.92); }
+      78% { opacity: 0.96; transform: scale(1.08); }
+    }
+    @keyframes emberRippleC {
+      0%, 100% { opacity: 0.62; transform: scale(0.98); }
+      28% { opacity: 0.92; transform: scale(1.05); }
+      62% { opacity: 0.44; transform: scale(0.93); }
+      84% { opacity: 0.84; transform: scale(1.02); }
+    }
+    /* Subtle Steam Curling Up from the Hanging Cast-Iron Kettle (S-curve mid-rise curl) */
+    @keyframes steamWisp {
+      0%, 32% { transform: translate(0px, 0px) scale(0.48); opacity: 0; }
+      48% { transform: translate(6px, -18px) scale(0.95); opacity: 0.76; }
+      74% { transform: translate(-4px, -44px) scale(1.52); opacity: 0.34; }
+      100% { transform: translate(11px, -68px) scale(2.1); opacity: 0; }
+    }
+    .beam-breathe { animation: beamBreathe 19.3s ease-in-out infinite -6.4s; }
+    .hearth-wash { transform-box: fill-box; transform-origin: center; animation: hearthWashPulse 8.3s ease-in-out infinite -3.1s; }
+    .ember-a { transform-box: fill-box; transform-origin: center; animation: emberRippleA 5.3s ease-in-out infinite -1.7s; }
+    .ember-b { transform-box: fill-box; transform-origin: center; animation: emberRippleB 7.1s ease-in-out infinite -2.9s; }
+    .ember-c { transform-box: fill-box; transform-origin: center; animation: emberRippleC 6.7s ease-in-out infinite -4.1s; }
+    .steam-wisp { animation: steamWisp 15.7s ease-out infinite; }"""
+    ]
+    reduced_parts = [
+        "      * { animation: none !important; }",
+        "      .hearth-wash, .ember-a, .ember-b, .ember-c { opacity: 0.78; }",
+        "      .steam-wisp { opacity: 0; }",
+    ]
+
+    if not is_dark:
+        style_parts.append(
+            """    /* 3 Distinct Curved Dust Mote Drift Paths (Light Mode) */
+    @keyframes dustFloatA {
+      0%, 100% { transform: translate(0px, 0px) scale(0.82); opacity: 0.24; }
+      36% { transform: translate(16px, 16px) scale(1.14); opacity: 0.95; }
+      72% { transform: translate(-9px, 31px) scale(0.94); opacity: 0.56; }
+    }
+    @keyframes dustFloatB {
+      0%, 100% { transform: translate(0px, 0px) scale(0.86); opacity: 0.28; }
+      32% { transform: translate(-13px, 14px) scale(1.10); opacity: 0.88; }
+      68% { transform: translate(12px, 28px) scale(0.98); opacity: 0.62; }
+    }
+    @keyframes dustFloatC {
+      0%, 100% { transform: translate(0px, 0px) scale(0.80); opacity: 0.22; }
+      42% { transform: translate(11px, 22px) scale(1.16); opacity: 0.92; }
+      78% { transform: translate(-6px, 12px) scale(0.90); opacity: 0.48; }
+    }
+    .dust-a { transform-box: fill-box; transform-origin: center; animation: dustFloatA 16.3s ease-in-out infinite; }
+    .dust-b { transform-box: fill-box; transform-origin: center; animation: dustFloatB 18.1s ease-in-out infinite; }
+    .dust-c { transform-box: fill-box; transform-origin: center; animation: dustFloatC 15.1s ease-in-out infinite; }"""
+        )
+    else:
+        style_parts.append(
+            """    /* Desynced Desk Candle Halo, Core and 6-Stop Draft Flame (Dark Mode) */
+    @keyframes candleHaloFlicker {
+      0%, 100% { opacity: 0.76; transform: scale(0.96); }
+      23% { opacity: 0.98; transform: scale(1.04); }
+      51% { opacity: 0.82; transform: scale(0.98); }
+      77% { opacity: 1.00; transform: scale(1.05); }
+    }
+    @keyframes candleCoreFlicker {
+      0%, 100% { opacity: 0.84; transform: scale(0.97); }
+      31% { opacity: 0.72; transform: scale(0.94); }
+      58% { opacity: 1.00; transform: scale(1.06); }
+      84% { opacity: 0.80; transform: scale(0.98); }
+    }
+    @keyframes candleFlameDraft {
+      0%, 100% { transform: scaleX(0.95) scaleY(1.00) rotate(-1.5deg); }
+      14% { transform: scaleX(1.04) scaleY(1.08) rotate(2.6deg); }
+      33% { transform: scaleX(0.92) scaleY(0.97) rotate(-2.8deg); }
+      52% { transform: scaleX(1.07) scaleY(1.10) rotate(1.2deg); }
+      71% { transform: scaleX(0.96) scaleY(1.02) rotate(-3.4deg); }
+      88% { transform: scaleX(1.02) scaleY(1.05) rotate(1.9deg); }
+    }
+    .candle-halo { transform-box: fill-box; transform-origin: center; animation: candleHaloFlicker 4.7s ease-in-out infinite -1.9s; }
+    .candle-core { transform-box: fill-box; transform-origin: center; animation: candleCoreFlicker 3.7s ease-in-out infinite -1.1s; }
+    .candle-flame { transform-box: fill-box; transform-origin: center bottom; animation: candleFlameDraft 2.37s ease-in-out infinite -0.9s; }"""
+        )
+        reduced_parts.append("      .candle-halo, .candle-core { opacity: 0.90; }")
+        if is_home:
+            style_parts.append(
+                """    /* Rare Distant Fireworks Outside the Round Window (coprime 89s and 113s cycles, Home-only) */
+    @keyframes winFw {
+      0%, 92% { transform: scale(0.1); opacity: 0; }
+      94.5% { transform: scale(1.0); opacity: 0.95; }
+      97.5% { transform: scale(1.45); opacity: 0.65; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    .win-fw { transform-box: fill-box; transform-origin: center; animation: winFw 89s ease-out infinite; }"""
+            )
+            reduced_parts.append("      .win-fw { opacity: 0; }")
+
+    if is_home:
+        style_parts.append(
+            """    /* Infrequent Fiery Red Script Rippling Across the One Ring on the Mantel (prime 83s, -52s delay -> ~17.7s first flash) */
+    @keyframes ringScriptCycle {
+      0%, 84% { opacity: 0; }
+      88% { opacity: 0.95; }
+      93% { opacity: 0.88; }
+      97%, 100% { opacity: 0; }
+    }
+    @keyframes ringScriptRipple {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .ring-script-wrap { animation: ringScriptCycle 83s ease-in-out infinite -52s; }
+    .ring-script-dash { stroke-dasharray: 4 3 3 2; animation: ringScriptRipple 4.5s linear infinite; }"""
+        )
+        reduced_parts.append("      .ring-script-wrap { opacity: 0.35; }")
+
+    style_xml = "\n\n".join(style_parts) + "\n\n    @media (prefers-reduced-motion: reduce) {\n" + "\n".join(reduced_parts) + "\n    }"
+
+    hearth_op = "1" if is_home else "0.78"
+    if is_dark:
+        candle_op = "1" if is_home else "0.78"
+        book_op = "0.85" if is_home else "0.55"
+        win_fw_xml = (
+            f"""      <g clip-path="url(#roundWindowClip)">
+        {build_window_firework(142, 224, 89.0, -21.0, "#ffd86b", "#6ee7b7")}
+        {build_window_firework(232, 212, 113.0, -67.0, "#ffb86c", "#f472b6")}
+      </g>"""
+            if is_home
+            else ""
+        )
+        window_fx = f"""
+    <!-- 2. Night Round Window: Moonlight Shaft + Rare Distant Fireworks Outside (Home-only) -->
+    <g id="window-night-fx" style="mix-blend-mode:screen">
+{win_fw_xml}
+      <!-- Cool silver moonlight streaming across Bilbo's open book and desk -->
+      <polygon points="118,168 278,225 468,610 115,610" fill="url(#moonBeamGrad)" class="beam-breathe" filter="url(#blurSoft)"/>
+    </g>
+
+    <!-- 3. Bilbo's Flickering Desk Candle + Faint Warm Bounce on the Open Red Book (wick at 409, 397) -->
+    <g id="desk-candle" opacity="{candle_op}" style="mix-blend-mode:screen">
+      <g opacity="{book_op}">
+        <ellipse cx="342" cy="468" rx="68" ry="26" fill="url(#bookCandleBounce)" class="candle-halo"/>
+      </g>
+      <circle cx="409" cy="396" r="68" fill="url(#candleHalo)" class="candle-halo"/>
+      <circle cx="409" cy="396" r="22" fill="url(#candleCore)" class="candle-core"/>
+      <ellipse cx="409" cy="393" rx="2.6" ry="5.6" fill="#fff4c4" class="candle-flame" filter="url(#blurTight)"/>
+    </g>"""
+    else:
+        window_fx = f"""
+    <!-- 2. Golden Morning Sunbeam Split into 2 Muntin-Cast Shafts + Crisp Sparkle Dust Motes -->
+    <g id="window-day-fx" style="mix-blend-mode:screen">
+      <g filter="url(#blurSoft)">
+        <polygon points="118,168 194,195 316,625 112,625" fill="url(#sunBeamGrad)" class="beam-breathe"/>
+        <polygon points="208,200 278,225 480,625 334,625" fill="url(#sunBeamGrad)" class="beam-breathe" style="animation-duration:23.7s;animation-delay:-14.1s" opacity="0.88"/>
+      </g>
+      <g id="dust-motes">
+        {build_dust_motes(is_home)}
+      </g>
+    </g>"""
+
+    ring_fx = (
+        """
+    <!-- 6. Easter Egg (Home-only): The One Ring on the Mantel (926, 281) — Rare Fiery Red Script Ripple -->
+    <g id="one-ring-easter-egg" class="ring-script-wrap" style="mix-blend-mode:screen">
+      <ellipse cx="926" cy="281" rx="18" ry="10" fill="url(#ringFireGlow)"/>
+      <ellipse cx="926" cy="281" rx="8.5" ry="3.2" fill="none" stroke="#ff3808" stroke-width="1.6" filter="url(#blurTight)"/>
+      <path d="M 918.5 281.5 Q 926 284.5 933.5 281.5" fill="none" stroke="#ffcf5c" stroke-width="1.15" stroke-linecap="round" class="ring-script-dash"/>
+    </g>"""
+        if is_home
+        else ""
+    )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
+  <defs>
+{defs_xml}
   </defs>
 
   <style>
-    @keyframes beamBreathe {{
-      0%, 100% {{ opacity: 0.68; }}
-      50% {{ opacity: 0.96; }}
-    }}
-    @keyframes dustFloat {{
-      0%, 100% {{ transform: translate(0px, 0px) scale(0.8); opacity: 0.25; }}
-      38% {{ transform: translate(16px, 18px) scale(1.15); opacity: 0.96; }}
-      75% {{ transform: translate(-10px, 32px) scale(0.95); opacity: 0.60; }}
-    }}
-    /* Subtle Red-Orange Ripple Across Dying Hearth Embers */
-    @keyframes emberRippleA {{
-      0%, 100% {{ opacity: 0.48; transform: scale(0.94); }}
-      35% {{ opacity: 0.94; transform: scale(1.06); }}
-      68% {{ opacity: 0.60; transform: scale(0.98); }}
-    }}
-    @keyframes emberRippleB {{
-      0%, 100% {{ opacity: 0.78; transform: scale(1.02); }}
-      42% {{ opacity: 0.42; transform: scale(0.92); }}
-      78% {{ opacity: 0.96; transform: scale(1.08); }}
-    }}
-    /* Subtle Steam Curling Up from the Hanging Cast-Iron Kettle */
-    @keyframes steamWisp {{
-      0%, 35% {{ transform: translate(0px, 0px) scale(0.5); opacity: 0; }}
-      48% {{ opacity: 0.78; }}
-      82% {{ opacity: 0.30; }}
-      100% {{ transform: translate(10px, -68px) scale(2.1); opacity: 0; }}
-    }}
-    /* Desk Candle Flicker (Dark Mode) */
-    @keyframes candleFlicker {{
-      0%, 100% {{ opacity: 0.78; transform: scale(0.96); }}
-      28% {{ opacity: 0.98; transform: scale(1.04); }}
-      56% {{ opacity: 0.84; transform: scale(0.98); }}
-      82% {{ opacity: 1.00; transform: scale(1.05); }}
-    }}
-    @keyframes candleFlame {{
-      0%, 100% {{ transform: scaleX(0.94) scaleY(1.00) rotate(-2deg); }}
-      50% {{ transform: scaleX(1.06) scaleY(1.08) rotate(2deg); }}
-    }}
-    /* Rare Distant Fireworks Outside the Round Window (92s cycle) */
-    @keyframes winFw {{
-      0%, 92% {{ transform: scale(0.1); opacity: 0; }}
-      94.5% {{ transform: scale(1.0); opacity: 0.95; }}
-      97.5% {{ transform: scale(1.45); opacity: 0.65; }}
-      100% {{ transform: scale(1.7); opacity: 0; }}
-    }}
-    /* Very Infrequent Fiery Red Script Rippling Across the One Ring on the Mantel (78s cycle!) */
-    @keyframes ringScriptCycle {{
-      0%, 84% {{ opacity: 0; }}
-      88% {{ opacity: 0.95; }}
-      93% {{ opacity: 0.88; }}
-      97%, 100% {{ opacity: 0; }}
-    }}
-    @keyframes ringScriptRipple {{
-      from {{ stroke-dashoffset: 24; }}
-      to {{ stroke-dashoffset: 0; }}
-    }}
-    .beam-breathe {{ animation: beamBreathe 18s ease-in-out infinite; }}
-    .dust-float {{ transform-box: fill-box; transform-origin: center; animation: dustFloat 16s ease-in-out infinite; }}
-    .ember-a {{ transform-box: fill-box; transform-origin: center; animation: emberRippleA 5.7s ease-in-out infinite; }}
-    .ember-b {{ transform-box: fill-box; transform-origin: center; animation: emberRippleB 7.3s ease-in-out infinite -2.1s; }}
-    .steam-wisp {{ animation: steamWisp 15s ease-out infinite; }}
-    .candle-flicker {{ transform-box: fill-box; transform-origin: center; animation: candleFlicker 4.4s ease-in-out infinite; }}
-    .candle-flame {{ transform-box: fill-box; transform-origin: center bottom; animation: candleFlame 1.8s ease-in-out infinite; }}
-    .win-fw {{ transform-box: fill-box; transform-origin: center; animation: winFw 92s ease-out infinite; }}
-    .ring-script-wrap {{ animation: ringScriptCycle 78s ease-in-out infinite; }}
-    .ring-script-dash {{ stroke-dasharray: 4 3 3 2; animation: ringScriptRipple 4.5s linear infinite; }}
-
-    @media (prefers-reduced-motion: reduce) {{
-      * {{ animation: none !important; }}
-      .ember-a, .ember-b {{ opacity: 0.78; }}
-      .candle-flicker {{ opacity: 0.92; }}
-      .ring-script-wrap {{ opacity: 0.35; }}
-    }}
+{style_xml}
   </style>
 
   <rect width="1344" height="756" fill="{base_bg}"/>
@@ -462,23 +582,16 @@ def render_svg(b64_img: str, variant: str, surface: str, synthetic_night: bool =
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"{img_filter}/>
     {window_fx}
 
-    <!-- 4. Dying Hearth Embers with Subtle Red-Orange Ripple -->
-    <g id="hearth-embers" style="mix-blend-mode:screen">
-      <ellipse cx="992" cy="542" rx="110" ry="72" fill="url(#hearthWash)" class="ember-a" filter="url(#blurSoft)"/>
-      <ellipse cx="978" cy="566" rx="42" ry="18" fill="url(#emberGlow)" class="ember-a" filter="url(#blurGlow)"/>
-      <ellipse cx="1008" cy="562" rx="38" ry="16" fill="url(#emberGlow)" class="ember-b" filter="url(#blurGlow)"/>
-      <ellipse cx="992" cy="570" rx="28" ry="10" fill="#ff9436" opacity="0.58" class="ember-a" style="animation-delay:-1.4s" filter="url(#blurTight)"/>
+    <!-- 4. Dying Hearth Embers with Desynced Red-Orange Ripples -->
+    <g id="hearth-embers" opacity="{hearth_op}" style="mix-blend-mode:screen">
+      <ellipse cx="992" cy="542" rx="110" ry="72" fill="url(#hearthWash)" class="hearth-wash"/>
+      <ellipse cx="978" cy="566" rx="42" ry="18" fill="url(#emberGlow)" class="ember-a"/>
+      <ellipse cx="1008" cy="562" rx="38" ry="16" fill="url(#emberGlow)" class="ember-b"/>
+      <ellipse cx="992" cy="570" rx="28" ry="10" fill="#ff9436" opacity="0.58" class="ember-c" filter="url(#blurTight)"/>
     </g>
 
     <!-- 5. Subtly Steaming Cast-Iron Kettle on the Hearth Hook -->
-    {build_kettle_steam(is_dark)}
-
-    <!-- 6. Easter Egg: The One Ring on the Mantel (926, 281) — Rare Fiery Red Script Ripple -->
-    <g id="one-ring-easter-egg" class="ring-script-wrap" style="mix-blend-mode:screen">
-      <ellipse cx="926" cy="281" rx="18" ry="10" fill="url(#ringFireGlow)" filter="url(#blurGlow)"/>
-      <ellipse cx="926" cy="281" rx="8.5" ry="3.2" fill="none" stroke="#ff3808" stroke-width="1.6" filter="url(#blurTight)"/>
-      <path d="M 918.5 281.5 Q 926 284.5 933.5 281.5" fill="none" stroke="#ffcf5c" stroke-width="1.15" stroke-linecap="round" class="ring-script-dash"/>
-    </g>
+    {build_kettle_steam(is_dark, is_home)}{ring_fx}
   </g>
 
   {extra_fade}
@@ -487,9 +600,10 @@ def render_svg(b64_img: str, variant: str, surface: str, synthetic_night: bool =
 
 
 def main() -> int:
-    if not SRC_DAY.is_file():
-        print(f"ERROR: Missing source matte painting: {SRC_DAY}", file=sys.stderr)
-        return 1
+    for src in (SRC_DAY, SRC_NIGHT):
+        if not src.is_file():
+            print(f"ERROR: Missing source matte painting: {src}", file=sys.stderr)
+            return 1
 
     for theme in (THEME_LIGHT, THEME_DARK):
         if not check_wcag(theme):
@@ -507,8 +621,7 @@ def main() -> int:
         print(f"Wrote {theme_path.relative_to(ROOT)} ({len(theme_json.encode('utf-8')):,} bytes)")
 
     b64_day = base64.b64encode(SRC_DAY.read_bytes()).decode("ascii")
-    has_night = SRC_NIGHT.is_file()
-    b64_night = base64.b64encode(SRC_NIGHT.read_bytes()).decode("ascii") if has_night else b64_day
+    b64_night = base64.b64encode(SRC_NIGHT.read_bytes()).decode("ascii")
 
     for b64_img, variant, surface, fname in [
         (b64_day, "light", "home", "hobbit-hole-light-home.svg"),
@@ -516,7 +629,7 @@ def main() -> int:
         (b64_night, "dark", "home", "hobbit-hole-dark-home.svg"),
         (b64_night, "dark", "chat", "hobbit-hole-dark-chat.svg"),
     ]:
-        svg = render_svg(b64_img, variant, surface, synthetic_night=(variant == "dark" and not has_night))
+        svg = render_svg(b64_img, variant, surface)
         out_path = ASSETS_DIR / fname
         out_path.write_text(svg, encoding="utf-8")
         sz = out_path.stat().st_size
