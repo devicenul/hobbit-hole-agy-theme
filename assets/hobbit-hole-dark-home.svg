@@ -1,19 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <filter id="blurSoft" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="7"/>
-    </filter>
     <filter id="blurTight" x="-100%" y="-100%" width="300%" height="300%">
       <feGaussianBlur stdDeviation="1.4"/>
     </filter>
     <filter id="steamBlur" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="3.8"/>
+      <feGaussianBlur stdDeviation="2.1"/>
+    </filter>
+    <filter id="blurSoft" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="7"/>
     </filter>
     <radialGradient id="fwGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff2bd" stop-opacity="0.88"/>
-      <stop offset="45%" stop-color="#ffaa3b" stop-opacity="0.38"/>
+      <stop offset="0%" stop-color="#fff2bd" stop-opacity="0.82"/>
+      <stop offset="45%" stop-color="#ffaa3b" stop-opacity="0.34"/>
       <stop offset="100%" stop-color="#ff6a1a" stop-opacity="0"/>
     </radialGradient>
+    <clipPath id="roundWindowClip">
+      <circle cx="194" cy="292" r="126"/>
+    </clipPath>
+    <!-- Mask of the round window glass panes (excludes wooden frames, casement rails, and muntin bars) -->
+    <mask id="windowGlassMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="756">
+      <circle cx="194" cy="292" r="126" fill="#ffffff"/>
+      <!-- Left fixed sash outer vertical frame & muntins -->
+      <polygon points="171,155 186,155 196,430 178,430" fill="#000000"/>
+      <line x1="101" y1="190" x2="112" y2="412" stroke="#000000" stroke-width="5.5"/>
+      <line x1="137" y1="170" x2="147" y2="422" stroke="#000000" stroke-width="5.5"/>
+      <line x1="80" y1="199" x2="177" y2="202" stroke="#000000" stroke-width="5.5"/>
+      <line x1="65" y1="252" x2="179" y2="256" stroke="#000000" stroke-width="5.5"/>
+      <line x1="65" y1="308" x2="181" y2="309" stroke="#000000" stroke-width="5.5"/>
+      <!-- Open right casement wooden stile, curved top/outer rail, and muntins -->
+      <polygon points="210,180 225,180 233,416 218,416" fill="#000000"/>
+      <path d="M 210 180 Q 266 186 297 248 Q 318 308 291 386 L 278 380 Q 302 310 282 254 Q 256 200 220 194 Z" fill="#000000"/>
+      <line x1="244" y1="194" x2="250" y2="405" stroke="#000000" stroke-width="5"/>
+      <line x1="268" y1="214" x2="275" y2="395" stroke="#000000" stroke-width="5"/>
+      <line x1="220" y1="216" x2="282" y2="215" stroke="#000000" stroke-width="5"/>
+      <line x1="222" y1="260" x2="294" y2="259" stroke="#000000" stroke-width="5"/>
+      <line x1="224" y1="308" x2="300" y2="307" stroke="#000000" stroke-width="5"/>
+    </mask>
     <!-- Moonlight Shaft & Desk Candle -->
     <linearGradient id="moonBeamGrad" x1="20%" y1="0%" x2="70%" y2="100%">
       <stop offset="0%" stop-color="#cce4ff" stop-opacity="0.24"/>
@@ -36,7 +58,7 @@
       <stop offset="100%" stop-color="#8f3808" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="stingMoonGlint" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#d8f0ff" stop-opacity="0.95"/>
+      <stop offset="0%" stop-color="#e6f6ff" stop-opacity="0.95"/>
       <stop offset="40%" stop-color="#8ac8f5" stop-opacity="0.52"/>
       <stop offset="100%" stop-color="#3c78b8" stop-opacity="0"/>
     </radialGradient>
@@ -52,18 +74,17 @@
       <stop offset="60%" stop-color="#b82406" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#4a0800" stop-opacity="0"/>
     </radialGradient>
-    <clipPath id="roundWindowClip">
-      <circle cx="182" cy="290" r="126"/>
-    </clipPath>
     <radialGradient id="ringFireGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ff942e" stop-opacity="0.95"/>
-      <stop offset="42%" stop-color="#ff2e06" stop-opacity="0.65"/>
+      <stop offset="0%" stop-color="#ff942e" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#ff5a1a" stop-opacity="0.50"/>
+      <stop offset="75%" stop-color="#d92404" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#8a0800" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#110d0b" stop-opacity="0"/>
-      <stop offset="48%" stop-color="#110d0b" stop-opacity="0.72"/>
-      <stop offset="84%" stop-color="#110d0b" stop-opacity="0.98"/>
+      <stop offset="42%" stop-color="#110d0b" stop-opacity="0.68"/>
+      <stop offset="68%" stop-color="#110d0b" stop-opacity="0.94"/>
+      <stop offset="80%" stop-color="#110d0b" stop-opacity="1"/>
       <stop offset="100%" stop-color="#110d0b" stop-opacity="1"/>
     </linearGradient>
   </defs>
@@ -95,21 +116,14 @@
       62% { opacity: 0.44; transform: scale(0.93); }
       84% { opacity: 0.84; transform: scale(1.02); }
     }
-    /* Subtle Steam Curling Up from the Hanging Cast-Iron Kettle (S-curve mid-rise curl) */
+    /* Subtle Steam Ribbons Curling Up from the Hanging Cast-Iron Kettle */
     @keyframes steamWisp {
-      0%, 32% { transform: translate(0px, 0px) scale(0.48); opacity: 0; }
-      48% { transform: translate(6px, -18px) scale(0.95); opacity: 0.76; }
-      74% { transform: translate(-4px, -44px) scale(1.52); opacity: 0.34; }
-      100% { transform: translate(11px, -68px) scale(2.1); opacity: 0; }
+      0%, 18% { transform: translate(0px, 4px) scale(0.55, 0.50); opacity: 0; }
+      38% { transform: translate(3px, -8px) scale(0.95, 1.00); opacity: 0.80; }
+      72% { transform: translate(-3px, -26px) scale(1.22, 1.28); opacity: 0.42; }
+      100% { transform: translate(5px, -44px) scale(1.45, 1.50); opacity: 0; }
     }
     /* Occasional Hearth Ember-Pop Sparks Crackling Upward Inside the Grate */
-    @keyframes emberSparkA {
-      0%, 87% { transform: translate(0px, 0px) scale(0.4); opacity: 0; }
-      89% { transform: translate(2px, -8px) scale(1.15); opacity: 1; }
-      93% { transform: translate(-4px, -24px) scale(0.95); opacity: 0.85; }
-      97% { transform: translate(5px, -40px) scale(0.6); opacity: 0.35; }
-      100% { transform: translate(3px, -50px) scale(0.2); opacity: 0; }
-    }
     @keyframes emberSparkB {
       0%, 91% { transform: translate(0px, 0px) scale(0.4); opacity: 0; }
       92.5% { transform: translate(-3px, -10px) scale(1.2); opacity: 1; }
@@ -122,9 +136,17 @@
     .ember-a { transform-box: fill-box; transform-origin: center; animation: emberRippleA 5.3s ease-in-out infinite -1.7s; }
     .ember-b { transform-box: fill-box; transform-origin: center; animation: emberRippleB 7.1s ease-in-out infinite -2.9s; }
     .ember-c { transform-box: fill-box; transform-origin: center; animation: emberRippleC 6.7s ease-in-out infinite -4.1s; }
-    .ember-spark-a { transform-box: fill-box; transform-origin: center; animation: emberSparkA 17.3s ease-out infinite -4.7s; }
     .ember-spark-b { transform-box: fill-box; transform-origin: center; animation: emberSparkB 29.7s ease-out infinite -16.3s; }
-    .steam-wisp { animation: steamWisp 15.7s ease-out infinite; }
+    .steam-wisp { transform-box: fill-box; transform-origin: center bottom; animation: steamWisp 23.7s ease-out infinite; }
+
+    @keyframes emberSparkA {
+      0%, 87% { transform: translate(0px, 0px) scale(0.4); opacity: 0; }
+      89% { transform: translate(2px, -8px) scale(1.15); opacity: 1; }
+      93% { transform: translate(-4px, -24px) scale(0.95); opacity: 0.85; }
+      97% { transform: translate(5px, -40px) scale(0.6); opacity: 0.35; }
+      100% { transform: translate(3px, -50px) scale(0.2); opacity: 0; }
+    }
+    .ember-spark-a { transform-box: fill-box; transform-origin: center; animation: emberSparkA 17.3s ease-out infinite -4.7s; }
 
     /* Desynced Desk Candle Halo, Core and 6-Stop Draft Flame (Dark Mode) */
     @keyframes candleHaloFlicker {
@@ -150,46 +172,62 @@
     .candle-halo { transform-box: fill-box; transform-origin: center; animation: candleHaloFlicker 4.7s ease-in-out infinite -1.9s; }
     .candle-core { transform-box: fill-box; transform-origin: center; animation: candleCoreFlicker 3.7s ease-in-out infinite -1.1s; }
     .candle-flame { transform-box: fill-box; transform-origin: center bottom; animation: candleFlameDraft 2.37s ease-in-out infinite -0.9s; }
-    /* Cool Blue-Silver Moonlight Glint on Sting Beside the Hearth (Dark Mode, 43s coprime cycle) */
+    /* Cool Blue-Silver Moonlight Glint on Sting's Hilt and Crossguard Beside the Hearth (Dark Mode, 43s coprime cycle) */
     @keyframes stingGlint {
-      0%, 100% { opacity: 0.14; }
-      46% { opacity: 0.46; }
-      72% { opacity: 0.22; }
+      0%, 100% { opacity: 0.20; }
+      46% { opacity: 0.65; }
+      72% { opacity: 0.25; }
     }
     .sting-glint { animation: stingGlint 43s ease-in-out infinite -13.7s; }
 
-    /* Distant Fireworks Outside the Round Window (coprime 59s and 79s cycles) */
+    /* Distant Gandalf Willow Fireworks Outside the Round Window (coprime 59s and 79s cycles) */
     @keyframes winFw {
-      0%, 84% { transform: scale(0.1); opacity: 0; }
-      88% { transform: scale(1.0); opacity: 0.96; }
-      94% { transform: scale(1.45); opacity: 0.68; }
-      100% { transform: scale(1.7); opacity: 0; }
+      0%, 84% { transform: scale(0.35); opacity: 0; }
+      88% { transform: scale(1.0); opacity: 0.78; }
+      94% { transform: scale(1.18); opacity: 0.56; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    @keyframes fwTrailDraw {
+      0%, 84% { stroke-dashoffset: 38; opacity: 0; }
+      87% { opacity: 0.92; }
+      94% { stroke-dashoffset: -46; opacity: 0.65; }
+      100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+    @keyframes fwEmberFall {
+      0%, 86% { transform: translateY(0px); opacity: 0; }
+      90% { transform: translateY(3px); opacity: 0.88; }
+      96% { transform: translateY(10px); opacity: 0.45; }
+      100% { transform: translateY(15px); opacity: 0; }
     }
     .win-fw { transform-box: fill-box; transform-origin: center; animation: winFw 59s ease-out infinite; }
+    .fw-trail { stroke-dasharray: 38 110; animation: fwTrailDraw 59s ease-out infinite; }
+    .fw-embers { animation: fwEmberFall 59s ease-in infinite; }
 
-    /* Fiery Red Script Rippling Across the One Ring on the Mantel (prime 53s, -26s delay -> ~10s first flash) */
+    /* Fiery Red Script Rippling Across the One Ring on the Mantel (prime 53s, -26s delay) */
     @keyframes ringScriptCycle {
-      0%, 68% { opacity: 0; }
-      74% { opacity: 0.96; }
-      88% { opacity: 0.90; }
-      95%, 100% { opacity: 0; }
+      0%, 70% { opacity: 0; }
+      75% { opacity: 0.68; }
+      82% { opacity: 0.62; }
+      88%, 100% { opacity: 0; }
     }
-    @keyframes ringScriptRipple {
-      from { stroke-dashoffset: 24; }
-      to { stroke-dashoffset: 0; }
+    @keyframes ringScriptDash {
+      0%, 70% { stroke-dashoffset: 18; }
+      88%, 100% { stroke-dashoffset: 0; }
     }
     .ring-script-wrap { animation: ringScriptCycle 53s ease-in-out infinite -26s; }
-    .ring-script-dash { stroke-dasharray: 4 3 3 2; animation: ringScriptRipple 4.5s linear infinite; }
+    .ring-script-dash { stroke-dasharray: 3.5 2.5 2.5 2; animation: ringScriptDash 53s linear infinite -26s; }
 
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; }
+      .beam-breathe { opacity: 0.82; }
       .hearth-wash, .ember-a, .ember-b, .ember-c { opacity: 0.78; }
       .ember-spark-a, .ember-spark-b { opacity: 0; }
       .steam-wisp { opacity: 0; }
+      .steam-wisp:first-child { opacity: 0.52; transform: translate(3px, -12px) scale(1.1); }
       .candle-halo, .candle-core { opacity: 0.90; }
-      .sting-glint { opacity: 0.28; }
+      .sting-glint { opacity: 0.30; }
       .win-fw { opacity: 0; }
-      .ring-script-wrap { opacity: 0.35; }
+      .ring-script-wrap { opacity: 0.30; }
     }
   </style>
 
@@ -201,35 +239,49 @@
     
     <!-- 2. Night Round Window: Moonlight Shaft + Distant Fireworks Outside -->
     <g id="window-night-fx" style="mix-blend-mode:screen">
-      <g clip-path="url(#roundWindowClip)">
+      <g clip-path="url(#roundWindowClip)" mask="url(#windowGlassMask)">
         
-        <g transform="translate(142,224)">
+        <g transform="translate(154,224)">
           <g class="win-fw" style="animation-duration:59.0s;animation-delay:-40.0s">
-            <circle cx="0" cy="0" r="18" fill="url(#fwGlow)"/>
-            <circle cx="0" cy="-12" r="1.2" fill="#ffd86b"/>
-          <circle cx="9" cy="-8" r="1.2" fill="#6ee7b7"/>
-          <circle cx="12" cy="1" r="1.2" fill="#ffd86b"/>
-          <circle cx="8" cy="9" r="1.2" fill="#6ee7b7"/>
-          <circle cx="-1" cy="12" r="1.2" fill="#ffd86b"/>
-          <circle cx="-10" cy="8" r="1.2" fill="#6ee7b7"/>
-          <circle cx="-12" cy="-2" r="1.2" fill="#ffd86b"/>
-          <circle cx="-8" cy="-10" r="1.2" fill="#6ee7b7"/>
-            <circle cx="0" cy="0" r="2.2" fill="#fffbe6"/>
+            <circle cx="0" cy="0" r="14" fill="url(#fwGlow)" opacity="0.62"/>
+            <path d="M 0 0 Q 2 -11 6 -16 Q 9 -18 11 -13" fill="none" stroke="#ffd27a" stroke-width="0.95" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:59.0s;animation-delay:-40.0s"/>
+          <path d="M 0 0 Q 9 -9 16 -5 Q 20 -2 21 5" fill="none" stroke="#ffb35c" stroke-width="0.90" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:59.0s;animation-delay:-40.0s"/>
+          <path d="M 0 0 Q 11 -1 17 6 Q 19 10 18 16" fill="none" stroke="#ffd27a" stroke-width="0.85" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:59.0s;animation-delay:-40.0s"/>
+          <path d="M 0 0 Q 4 7 7 15 Q 8 18 7 21" fill="none" stroke="#cfe8b0" stroke-width="0.80" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:59.0s;animation-delay:-40.0s"/>
+          <path d="M 0 0 Q -8 6 -14 13 Q -16 16 -16 20" fill="none" stroke="#ffb35c" stroke-width="0.85" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:59.0s;animation-delay:-40.0s"/>
+          <path d="M 0 0 Q -12 -3 -18 3 Q -21 7 -20 13" fill="none" stroke="#ffd27a" stroke-width="0.90" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:59.0s;animation-delay:-40.0s"/>
+          <path d="M 0 0 Q -7 -11 -14 -8 Q -18 -5 -19 1" fill="none" stroke="#cfe8b0" stroke-width="0.90" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:59.0s;animation-delay:-40.0s"/>
+            <g class="fw-embers" style="animation-duration:59.0s;animation-delay:-40.0s">
+              <circle cx="10" cy="-10" r="0.95" fill="#ffd27a"/>
+            <circle cx="18" cy="2" r="0.85" fill="#ffb35c"/>
+            <circle cx="13" cy="12" r="0.80" fill="#ffd27a"/>
+            <circle cx="-13" cy="11" r="0.90" fill="#ffb35c"/>
+            <circle cx="-17" cy="0" r="0.85" fill="#cfe8b0"/>
+            <circle cx="-9" cy="-8" r="0.80" fill="#ffd27a"/>
+            </g>
+            <circle cx="0" cy="0" r="1.4" fill="#fff4cf" opacity="0.9"/>
           </g>
         </g>
         
-        <g transform="translate(232,212)">
+        <g transform="translate(255,236)">
           <g class="win-fw" style="animation-duration:79.0s;animation-delay:-44.0s">
-            <circle cx="0" cy="0" r="18" fill="url(#fwGlow)"/>
-            <circle cx="0" cy="-12" r="1.2" fill="#ffb86c"/>
-          <circle cx="9" cy="-8" r="1.2" fill="#f472b6"/>
-          <circle cx="12" cy="1" r="1.2" fill="#ffb86c"/>
-          <circle cx="8" cy="9" r="1.2" fill="#f472b6"/>
-          <circle cx="-1" cy="12" r="1.2" fill="#ffb86c"/>
-          <circle cx="-10" cy="8" r="1.2" fill="#f472b6"/>
-          <circle cx="-12" cy="-2" r="1.2" fill="#ffb86c"/>
-          <circle cx="-8" cy="-10" r="1.2" fill="#f472b6"/>
-            <circle cx="0" cy="0" r="2.2" fill="#fffbe6"/>
+            <circle cx="0" cy="0" r="14" fill="url(#fwGlow)" opacity="0.62"/>
+            <path d="M 0 0 Q 2 -11 6 -16 Q 9 -18 11 -13" fill="none" stroke="#ffcf70" stroke-width="0.95" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:79.0s;animation-delay:-44.0s"/>
+          <path d="M 0 0 Q 9 -9 16 -5 Q 20 -2 21 5" fill="none" stroke="#f5a452" stroke-width="0.90" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:79.0s;animation-delay:-44.0s"/>
+          <path d="M 0 0 Q 11 -1 17 6 Q 19 10 18 16" fill="none" stroke="#ffcf70" stroke-width="0.85" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:79.0s;animation-delay:-44.0s"/>
+          <path d="M 0 0 Q 4 7 7 15 Q 8 18 7 21" fill="none" stroke="#d6e8b8" stroke-width="0.80" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:79.0s;animation-delay:-44.0s"/>
+          <path d="M 0 0 Q -8 6 -14 13 Q -16 16 -16 20" fill="none" stroke="#f5a452" stroke-width="0.85" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:79.0s;animation-delay:-44.0s"/>
+          <path d="M 0 0 Q -12 -3 -18 3 Q -21 7 -20 13" fill="none" stroke="#ffcf70" stroke-width="0.90" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:79.0s;animation-delay:-44.0s"/>
+          <path d="M 0 0 Q -7 -11 -14 -8 Q -18 -5 -19 1" fill="none" stroke="#d6e8b8" stroke-width="0.90" stroke-linecap="round" pathLength="100" class="fw-trail" style="animation-duration:79.0s;animation-delay:-44.0s"/>
+            <g class="fw-embers" style="animation-duration:79.0s;animation-delay:-44.0s">
+              <circle cx="10" cy="-10" r="0.95" fill="#ffcf70"/>
+            <circle cx="18" cy="2" r="0.85" fill="#f5a452"/>
+            <circle cx="13" cy="12" r="0.80" fill="#ffcf70"/>
+            <circle cx="-13" cy="11" r="0.90" fill="#f5a452"/>
+            <circle cx="-17" cy="0" r="0.85" fill="#d6e8b8"/>
+            <circle cx="-9" cy="-8" r="0.80" fill="#ffcf70"/>
+            </g>
+            <circle cx="0" cy="0" r="1.4" fill="#fff4cf" opacity="0.9"/>
           </g>
         </g>
       </g>
@@ -247,12 +299,14 @@
       <ellipse cx="409" cy="393" rx="2.6" ry="5.6" fill="#fff4c4" class="candle-flame" filter="url(#blurTight)"/>
     </g>
 
-    <!-- 3b. Cool Blue-Silver Moonlight Glint on Sting Beside the Hearth (1142, 468 -> 1156, 508) -->
+    <!-- 3b. Cool Blue-Silver Moonlight Glint on Sting's Exposed Crossguard & Pommel (1121,475 -> 1166,466; pommel 1131,416) -->
     <g id="sting-moonlight-glint" opacity="1" style="mix-blend-mode:screen">
       <g class="sting-glint">
-        <ellipse cx="1149" cy="490" rx="22" ry="34" fill="url(#stingMoonGlint)" transform="rotate(-17 1149 490)"/>
-        <line x1="1144" y1="471" x2="1156" y2="508" stroke="#e6f6ff" stroke-width="1.35" stroke-linecap="round" filter="url(#blurTight)"/>
-        <circle cx="1142" cy="469" r="3.4" fill="url(#stingMoonGlint)"/>
+        <ellipse cx="1140" cy="466" rx="22" ry="11" fill="url(#stingMoonGlint)" opacity="0.62" transform="rotate(-10 1140 466)"/>
+        <path d="M 1121 475 Q 1140 465 1166 466" fill="none" stroke="#e6f6ff" stroke-width="1.5" stroke-linecap="round" filter="url(#blurTight)"/>
+        <line x1="1132" y1="418" x2="1141" y2="462" stroke="#cfe8ff" stroke-width="1.05" stroke-linecap="round" opacity="0.55" filter="url(#blurTight)"/>
+        <circle cx="1131" cy="416" r="3.2" fill="url(#stingMoonGlint)"/>
+        <path d="M 1128 416 L 1134 416 M 1131 413 L 1131 419" stroke="#f2faff" stroke-width="0.9" stroke-linecap="round"/>
       </g>
     </g>
 
@@ -279,12 +333,12 @@
     </g>
 
     <!-- 5. Subtly Steaming Cast-Iron Kettle on the Hearth Hook -->
-    <g transform="translate(946,480)" opacity="0.28" filter="url(#steamBlur)"><circle cx="0" cy="0" r="4.0" fill="#c8d0dc" class="steam-wisp" style="animation-duration:13.1s;animation-delay:-1.2s"/><circle cx="0" cy="0" r="4.8" fill="#c8d0dc" class="steam-wisp" style="animation-duration:15.7s;animation-delay:-5.3s"/><circle cx="0" cy="0" r="4.4" fill="#c8d0dc" class="steam-wisp" style="animation-duration:17.9s;animation-delay:-9.8s"/><circle cx="0" cy="0" r="5.1" fill="#c8d0dc" class="steam-wisp" style="animation-duration:21.1s;animation-delay:-14.7s"/></g>
-    <!-- 6. Easter Egg: The One Ring on the Mantel (926, 281) — Fiery Red Script Ripple -->
+    <g transform="translate(946,480)" opacity="0.48" filter="url(#steamBlur)"><path d="M 0 0 C -3 -7 4 -14 -1 -22 C -5 -29 2 -36 -2 -44" fill="none" stroke="#d8cfc4" stroke-width="2.6" stroke-linecap="round" class="steam-wisp" style="animation-duration:19.3s;animation-delay:-2.1s"/><path d="M 1 0 C 4 -8 -3 -15 2 -24 C 6 -31 -2 -38 3 -46" fill="none" stroke="#d8cfc4" stroke-width="2.2" stroke-linecap="round" class="steam-wisp" style="animation-duration:23.7s;animation-delay:-8.9s"/><path d="M -1 0 C -4 -9 3 -17 -2 -26 C -5 -33 3 -40 0 -48" fill="none" stroke="#d8cfc4" stroke-width="2.8" stroke-linecap="round" class="steam-wisp" style="animation-duration:27.1s;animation-delay:-15.4s"/><path d="M 0 -2 C 3 -10 -4 -18 1 -27 C 5 -34 -3 -42 2 -50" fill="none" stroke="#d8cfc4" stroke-width="2.0" stroke-linecap="round" class="steam-wisp" style="animation-duration:30.7s;animation-delay:-23.2s"/></g>
+    <!-- 6. Easter Egg: The One Ring on the Mantel (926, 281) — Subtle Annular Fiery Script -->
     <g id="one-ring-easter-egg" class="ring-script-wrap" style="mix-blend-mode:screen">
-      <ellipse cx="926" cy="281" rx="18" ry="10" fill="url(#ringFireGlow)"/>
-      <ellipse cx="926" cy="281" rx="8.5" ry="3.2" fill="none" stroke="#ff3808" stroke-width="1.6" filter="url(#blurTight)"/>
-      <path d="M 918.5 281.5 Q 926 284.5 933.5 281.5" fill="none" stroke="#ffcf5c" stroke-width="1.15" stroke-linecap="round" class="ring-script-dash"/>
+      <ellipse cx="926" cy="281" rx="11" ry="5.5" fill="url(#ringFireGlow)"/>
+      <ellipse cx="926" cy="281" rx="8.2" ry="3.0" fill="none" stroke="#ff5a1a" stroke-width="1.2" filter="url(#blurTight)"/>
+      <path d="M 918.5 281.5 Q 926 284.2 933.5 281.5" fill="none" stroke="#ffcf5c" stroke-width="1.05" stroke-linecap="round" class="ring-script-dash"/>
     </g>
   </g>
 

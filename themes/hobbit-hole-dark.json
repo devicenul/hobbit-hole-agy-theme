@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/hobbit-hole-dark-chat.svg",
       "rendering": "auto",
-      "opacity": 0.63
+      "opacity": 0.74
     }
   }
 }
